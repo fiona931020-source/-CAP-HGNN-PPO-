@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local/editor files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Training/generated outputs
+fjsp-drl-main_candidate_features - v3/save/
+fjsp-drl-main_candidate_features - v3/results/
+
+# Logs
+*.log

@@ -1,0 +1,112 @@
+digraph CandidateAwareHGNN {
+  graph [
+    rankdir=TB,
+    splines=ortho,
+    nodesep=0.65,
+    ranksep=0.8,
+    bgcolor="white",
+    pad=0.35
+  ];
+
+  node [
+    shape=box,
+    style="filled,rounded",
+    color="#333333",
+    fontname="Arial",
+    fontsize=12,
+    margin="0.12,0.08"
+  ];
+
+  edge [
+    color="#333333",
+    arrowsize=0.7,
+    penwidth=1.2
+  ];
+
+  /*
+    Color meaning:
+    Blue   = existing orig HGNN-PPO backbone concept
+    Orange = newly added candidate-aware / candidate-feature architecture
+  */
+
+  fjsp [label="FJSP state", fillcolor="#DCEBFF"];
+
+  om_adj [label="Operation-Machine\nadjacency", fillcolor="#DCEBFF"];
+  ope_feat [label="Operation features", fillcolor="#DCEBFF"];
+  ma_feat [label="Machine features", fillcolor="#DCEBFF"];
+
+  base_hgnn [label="Base HGNN encoder", fillcolor="#DCEBFF"];
+  base_ope [label="Base operation embeddings", fillcolor="#DCEBFF"];
+  base_ma [label="Base machine embeddings", fillcolor="#DCEBFF"];
+
+  actor [label="Pair scoring actor", fillcolor="#DCEBFF"];
+  selected [label="Select operation-machine\npair", fillcolor="#DCEBFF"];
+
+  critic [label="Critic", fillcolor="#DCEBFF"];
+  value [label="State value", fillcolor="#DCEBFF"];
+
+  cand_feat [label="Candidate features", fillcolor="#FFE4C7"];
+  cand_edge_enc [label="Candidate edge encoder", fillcolor="#FFE4C7"];
+  edge_emb [label="Candidate edge\nembeddings", fillcolor="#FFE4C7"];
+
+  cand_msg [label="Candidate-conditioned\nmessage passing", fillcolor="#FFE4C7"];
+  cand_ope [label="Candidate-aware operation\nembeddings", fillcolor="#FFE4C7"];
+  cand_ma [label="Candidate-aware machine\nembeddings", fillcolor="#FFE4C7"];
+
+  fusion [label="Residual / gate fusion", fillcolor="#FFE4C7"];
+
+  final_ope [label="Final operation embeddings", fillcolor="#FFE4C7"];
+  final_ma [label="Final machine embeddings", fillcolor="#FFE4C7"];
+
+  actor_in [shape=point, width=0.01, height=0.01, label="", style=invis];
+  critic_in [shape=point, width=0.01, height=0.01, label="", style=invis];
+
+  { rank=same; cand_feat; om_adj; ope_feat; ma_feat; }
+  { rank=same; base_ope; base_ma; }
+  { rank=same; cand_ope; cand_ma; }
+  { rank=same; final_ope; final_ma; }
+  { rank=same; actor; critic; }
+
+  fjsp -> cand_feat;
+  fjsp -> om_adj;
+  fjsp -> ope_feat;
+  fjsp -> ma_feat;
+
+  cand_feat -> cand_edge_enc;
+  cand_edge_enc -> edge_emb;
+
+  om_adj -> base_hgnn;
+  ope_feat -> base_hgnn;
+  ma_feat -> base_hgnn;
+
+  base_hgnn -> base_ope;
+  base_hgnn -> base_ma;
+
+  edge_emb -> cand_msg;
+  om_adj -> cand_msg;
+  base_ope -> cand_msg;
+  base_ma -> cand_msg;
+
+  cand_msg -> cand_ope;
+  cand_msg -> cand_ma;
+
+  cand_ope -> fusion;
+  cand_ma -> fusion;
+  base_ope -> fusion;
+  base_ma -> fusion;
+
+  fusion -> final_ope;
+  fusion -> final_ma;
+
+  final_ope -> actor_in [arrowhead=none];
+  final_ma -> actor_in [arrowhead=none];
+  edge_emb -> actor_in [arrowhead=none];
+  actor_in -> actor;
+
+  final_ope -> critic_in [arrowhead=none];
+  final_ma -> critic_in [arrowhead=none];
+  critic_in -> critic;
+
+  actor -> selected;
+  critic -> value;
+}
